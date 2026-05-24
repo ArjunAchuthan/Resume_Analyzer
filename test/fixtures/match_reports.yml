@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  resume: one
+  job_description: one
+  match_percentage: 1
+  matching_skills: 
+  missing_skills: 
+  recommended_keywords: 
+  ai_tailoring_suggestions: 
+
+two:
+  resume: two
+  job_description: two
+  match_percentage: 1
+  matching_skills: 
+  missing_skills: 
+  recommended_keywords: 
+  ai_tailoring_suggestions: 

@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  resume: one
+  ats_score: 1
+  summary: MyText
+  skills_matched: 
+  skills_missing: 
+  improvement_suggestions: 
+  grammar_suggestions: 
+  job_role_recommendations: 
+
+two:
+  resume: two
+  ats_score: 1
+  summary: MyText
+  skills_matched: 
+  skills_missing: 
+  improvement_suggestions: 
+  grammar_suggestions: 
+  job_role_recommendations: 

@@ -1,0 +1,213 @@
+<% if @match_report.match_percentage.nil? %>
+  <!-- Analysis Loading View -->
+  <div class="min-h-[85vh] flex items-center justify-center px-4" 
+       data-controller="analysis-poller" 
+       data-analysis-poller-url-value="<%= match_report_path(@match_report) %>">
+    <div class="max-w-md w-full text-center relative">
+      <div class="absolute inset-0 bg-violet-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      
+      <div class="glass-card p-10 rounded-2xl border border-white/10 relative z-10 space-y-6">
+        <!-- AI Spinner -->
+        <div class="relative w-20 h-20 mx-auto flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full border-4 border-violet-500/10 border-t-violet-500 animate-spin"></div>
+          <div class="absolute w-12 h-12 rounded-full bg-violet-600/15 blur-md animate-pulse"></div>
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-violet-400 z-10 animate-pulse"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+
+        <div>
+          <h2 class="font-display font-bold text-2xl text-white">Comparing Alignment</h2>
+          <p class="text-zinc-400 text-sm font-light mt-2 leading-relaxed">
+            Running contextual semantic checks between <strong class="text-zinc-300"><%= @match_report.resume.title %></strong> and the target role criteria.
+          </p>
+        </div>
+
+        <div class="w-full bg-zinc-800 rounded-full h-1.5 overflow-hidden relative">
+          <div class="bg-gradient-to-r from-violet-600 to-pink-500 h-full w-[40%] rounded-full absolute animate-[loading-bar_1.5s_infinite_ease-in-out]"></div>
+        </div>
+
+        <span class="text-[10px] text-zinc-500 uppercase tracking-widest block">Comparing keywords...</span>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @keyframes loading-bar {
+      0% { left: -40%; }
+      50% { left: 100%; }
+      100% { left: 100%; }
+    }
+  </style>
+
+<% else %>
+  <!-- Match Report Results View -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10" data-controller="glow-blob">
+    <!-- Header Block -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10 pb-8 border-b border-white/5">
+      <div class="flex items-center gap-3">
+        <%= link_to dashboard_path, class: "p-2 rounded-lg border border-white/5 hover:border-white/10 bg-white/5 text-zinc-400 hover:text-white transition-colors" do %>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <% end %>
+        <div>
+          <h1 class="font-display font-bold text-3xl text-white tracking-tight"><%= @match_report.job_description.title %></h1>
+          <p class="text-xs text-zinc-400 mt-1">Audit score for resume: <strong class="text-zinc-300"><%= @match_report.resume.title %></strong></p>
+        </div>
+      </div>
+
+      <div>
+        <%= button_to match_report_path(@match_report), method: :delete, data: { turbo_confirm: "Are you sure you want to delete this match report?" }, class: "px-4 py-2 rounded-xl border border-rose-500/20 bg-rose-500/10 hover:bg-rose-500/20 text-xs font-semibold text-rose-400 transition-all flex items-center gap-2 cursor-pointer" do %>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          Delete Report
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Layout Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Left Column: Score gauge -->
+      <div class="space-y-6">
+        <div class="glass-card p-8 rounded-2xl flex flex-col items-center justify-center text-center">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-zinc-500 mb-6">Alignment Match Percentage</h3>
+
+          <div class="relative w-44 h-44 flex items-center justify-center mb-6" data-controller="radial-chart" data-radial-chart-percentage-value="<%= @match_report.match_percentage %>">
+            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+              <path class="text-zinc-900" stroke-width="2.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <% stroke_color = if @match_report.match_percentage >= 80
+                  "text-emerald-500 glow-emerald"
+                elsif @match_report.match_percentage >= 60
+                  "text-amber-500"
+                else
+                  "text-rose-500"
+                end
+              %>
+              <path class="<%= stroke_color %> transition-all duration-1000 ease-out" stroke-linecap="round" stroke-width="2.5" stroke-dasharray="0, 100" data-radial-chart-target="ring" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <div class="absolute text-center">
+              <span class="text-5xl font-display font-bold text-white" data-controller="animated-counter" data-animated-counter-target-value="<%= @match_report.match_percentage %>">0</span>
+              <span class="text-zinc-500 text-xs block mt-1">% Match</span>
+            </div>
+          </div>
+
+          <% score_badge = if @match_report.match_percentage >= 80
+              "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+            elsif @match_report.match_percentage >= 60
+              "bg-amber-500/10 text-amber-400 border-amber-500/20"
+            else
+              "bg-rose-500/10 text-rose-400 border-rose-500/20"
+            end
+          %>
+          <span class="px-3 py-1.5 rounded-full border text-xs font-semibold uppercase tracking-wider <%= score_badge %>">
+            <%= @match_report.match_percentage >= 80 ? "Highly Compatible" : (@match_report.match_percentage >= 60 ? "Moderate overlap" : "Low Alignment") %>
+          </span>
+        </div>
+
+        <!-- JD metadata description summary -->
+        <div class="glass-card p-6 rounded-2xl">
+          <h4 class="text-sm font-semibold uppercase tracking-wider text-zinc-300 mb-3">Job Description Audit Context</h4>
+          <p class="text-zinc-400 text-xs font-light leading-relaxed mb-4">You compared your resume with a JD containing <%= @match_report.job_description.content.length %> characters of role requirements.</p>
+          
+          <div class="max-h-48 overflow-y-auto no-scrollbar border border-white/5 bg-white/[0.01] p-3 rounded-lg text-[11px] font-mono text-zinc-500 leading-normal">
+            <%= simple_format(@match_report.job_description.content) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Results Tabs -->
+      <div class="lg:col-span-2 space-y-6" data-controller="tabs" data-tabs-active-tab-class="border-violet-500 text-white bg-white/[0.02]">
+        <div class="glass-card rounded-2xl border border-white/10 overflow-hidden">
+          <div class="flex border-b border-white/5">
+            <button class="flex-1 px-5 py-4 text-sm font-medium border-b-2 border-transparent text-zinc-400 hover:text-white transition-all duration-200 cursor-pointer" data-tabs-target="btn" data-action="click->tabs#switch" data-index="0">
+              Keywords Check
+            </button>
+            <button class="flex-1 px-5 py-4 text-sm font-medium border-b-2 border-transparent text-zinc-400 hover:text-white transition-all duration-200 cursor-pointer" data-tabs-target="btn" data-action="click->tabs#switch" data-index="1">
+              AI Tailoring Advice
+            </button>
+          </div>
+
+          <!-- Tab 1: Keywords -->
+          <div class="p-6 space-y-6" data-tabs-target="tab" data-index="0">
+            <div>
+              <h4 class="text-sm font-semibold text-zinc-300 mb-3 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Matched JD Skills
+              </h4>
+              <% if @match_report.matching_skills.any? %>
+                <div class="flex flex-wrap gap-2">
+                  <% @match_report.matching_skills.each do |skill| %>
+                    <span class="px-2.5 py-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-300 text-xs font-medium"><%= skill %></span>
+                  <% end %>
+                </div>
+              <% else %>
+                <span class="text-xs text-zinc-500 font-light">No direct skill matches detected.</span>
+              <% end %>
+            </div>
+
+            <div class="pt-6 border-t border-white/5">
+              <h4 class="text-sm font-semibold text-zinc-300 mb-3 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                Missing JD Skills
+              </h4>
+              <% if @match_report.missing_skills.any? %>
+                <div class="flex flex-wrap gap-2">
+                  <% @match_report.missing_skills.each do |skill| %>
+                    <span class="px-2.5 py-1.5 rounded-lg border border-rose-500/20 bg-rose-500/10 text-rose-300 text-xs font-medium"><%= skill %></span>
+                  <% end %>
+                </div>
+              <% else %>
+                <span class="text-xs text-zinc-500 font-light">Your resume contains all core keywords specified in the JD!</span>
+              <% end %>
+            </div>
+
+            <div class="pt-6 border-t border-white/5">
+              <h4 class="text-sm font-semibold text-zinc-300 mb-3 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-violet-500"></span>
+                Recommended Keywords to Inject
+              </h4>
+              <% if @match_report.recommended_keywords.any? %>
+                <div class="flex flex-wrap gap-2">
+                  <% @match_report.recommended_keywords.each do |skill| %>
+                    <span class="px-2.5 py-1.5 rounded-lg border border-violet-500/20 bg-violet-500/10 text-violet-300 text-xs font-medium"><%= skill %></span>
+                  <% end %>
+                </div>
+              <% else %>
+                <span class="text-xs text-zinc-500 font-light font-sans">No additional keywords recommended.</span>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- Tab 2: Tailoring Advice -->
+          <div class="p-6 hidden space-y-6" data-tabs-target="tab" data-index="1">
+            <% if @match_report.ai_tailoring_suggestions.any? %>
+              <div class="space-y-6">
+                <% @match_report.ai_tailoring_suggestions.each do |sug| %>
+                  <div class="p-4 rounded-xl border border-white/5 bg-white/[0.01] space-y-3">
+                    <div class="flex items-center justify-between border-b border-white/5 pb-2">
+                      <span class="text-xs font-semibold text-violet-400 uppercase tracking-wider"><%= sug["section"] %> recommendation</span>
+                    </div>
+
+                    <!-- Red / Before block -->
+                    <div class="p-3 rounded-lg bg-rose-500/5 border border-rose-500/10 text-xs text-rose-300 flex items-start gap-3">
+                      <span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 font-mono font-bold">CURRENT</span>
+                      <p class="leading-relaxed"><%= sug["current_text"] %></p>
+                    </div>
+
+                    <!-- Green / After block -->
+                    <div class="p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10 text-xs text-emerald-300 flex items-start gap-3">
+                      <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold">SUGGESTED</span>
+                      <p class="leading-relaxed font-medium"><%= sug["suggested_text"] %></p>
+                    </div>
+
+                    <div class="text-[11px] text-zinc-400 leading-normal pl-2 border-l border-zinc-700">
+                      <strong class="text-zinc-300">Strategy:</strong> <%= sug["reason"] %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            <% else %>
+              <p class="text-xs text-zinc-500 text-center py-6">Your resume is perfectly aligned with this JD. No modifications recommended.</p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html class="bg-background text-foreground font-sans antialiased dark">
+  <head>
+    <title><%= content_for(:title) || "AuraCV | AI Resume Intelligence" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="AuraCV">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Audit your resume against applicant tracking systems using cutting edge AI. Get missing keywords, improvement recommendations, and tailor your CV to any job description instantly.">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-[#030303] text-zinc-100 min-h-screen relative overflow-x-hidden bg-grid-overlay">
+    <!-- Ambient background glows -->
+    <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-violet-600/10 rounded-full blur-[120px] pointer-events-none animate-blob-1"></div>
+    <div class="absolute top-[30%] right-[-10%] w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[150px] pointer-events-none animate-blob-2"></div>
+    <div class="absolute bottom-[-10%] left-[20%] w-[500px] h-[500px] bg-pink-600/5 rounded-full blur-[130px] pointer-events-none animate-blob-1"></div>
+
+    <!-- Navigation Header -->
+    <nav class="sticky top-0 z-50 w-full border-b border-white/5 bg-[#030303]/60 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <div class="flex items-center">
+            <%= link_to root_path, class: "flex items-center gap-2 group" do %>
+              <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-violet-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-violet-500/20 group-hover:rotate-6 transition-all duration-300">
+                <span class="text-white font-display font-extrabold text-sm tracking-tighter">A</span>
+              </div>
+              <span class="font-display font-bold text-xl tracking-tight bg-gradient-to-r from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">Aura<span class="text-violet-500">CV</span></span>
+            <% end %>
+          </div>
+
+          <!-- Main Nav Options -->
+          <div class="flex items-center gap-6">
+            <% if authenticated? %>
+              <%= link_to "Dashboard", dashboard_path, class: "text-sm text-zinc-400 hover:text-white transition-colors #{request.path == dashboard_path ? 'text-white font-medium' : ''}" %>
+              <%= link_to "Resumes", resumes_path, class: "text-sm text-zinc-400 hover:text-white transition-colors #{request.path.start_with?('/resumes') ? 'text-white font-medium' : ''}" %>
+              <%= link_to "Job Matcher", new_match_report_path, class: "text-sm text-zinc-400 hover:text-white transition-colors #{request.path.start_with?('/match_reports') ? 'text-white font-medium' : ''}" %>
+              <div class="h-4 w-px bg-white/10"></div>
+              <span class="text-xs text-zinc-500">Hi, <%= Current.session.user.name %></span>
+              <%= button_to "Sign out", session_path, method: :delete, class: "text-xs px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 text-zinc-300 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all cursor-pointer" %>
+            <% else %>
+              <%= link_to "Log in", new_session_path, class: "text-sm text-zinc-400 hover:text-white transition-colors" %>
+              <%= link_to "Sign up", new_registration_path, class: "text-sm px-4 py-2 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-medium shadow-md shadow-violet-500/10 hover:shadow-violet-500/20 transform hover:-translate-y-0.5 transition-all" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content Frame -->
+    <main class="relative z-10">
+      <% if flash[:notice].present? %>
+        <div class="max-w-4xl mx-auto px-4 mt-6">
+          <div class="flex items-center gap-3 p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-300 text-sm shadow-lg shadow-emerald-500/5 animate-fade-in">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+            <span><%= flash[:notice] %></span>
+          </div>
+        </div>
+      <% end %>
+
+      <% if flash[:alert].present? %>
+        <div class="max-w-4xl mx-auto px-4 mt-6">
+          <div class="flex items-center gap-3 p-4 rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-300 text-sm shadow-lg shadow-rose-500/5 animate-fade-in">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-alert-triangle"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span><%= flash[:alert] %></span>
+          </div>
+        </div>
+      <% end %>
+
+      <%= yield %>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-8 mt-24 bg-[#030303]/40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+        <div>
+          &copy; <%= Time.current.year %> AuraCV. Built with Ruby on Rails 8 & TailwindCSS.
+        </div>
+        <div class="flex gap-4">
+          <a href="#" class="hover:text-zinc-300 transition-colors">Privacy Policy</a>
+          <a href="#" class="hover:text-zinc-300 transition-colors">Terms of Service</a>
+          <a href="#" class="hover:text-zinc-300 transition-colors">API Docs</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
